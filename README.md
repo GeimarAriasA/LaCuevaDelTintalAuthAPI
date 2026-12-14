@@ -50,7 +50,7 @@ src/main/resources/
 ├── application.properties             Puerto 8081 y conexión a MySQL
 ├── schema.sql                         Crea la tabla usuario_servicio si no existe
 └── static/index.html                  Página para probar el servicio desde el navegador
-postman/                               Colección de Postman con 7 casos de prueba
+postman/                               Colección de Postman con 12 pruebas (scripts pm.test)
 ```
 
 ## Cómo ejecutar
@@ -61,6 +61,28 @@ postman/                               Colección de Postman con 7 casos de prue
    o importe en Postman el archivo `postman/LaCuevaDelTintalAuthAPI.postman_collection.json`.
 
 El servicio usa el puerto **8081**, así puede ejecutarse al mismo tiempo que el módulo de productos (8080).
+
+## Pruebas con Postman (AA5-EV02)
+La colección `postman/LaCuevaDelTintalAuthAPI.postman_collection.json` tiene 12 peticiones con scripts de prueba
+(`pm.test`) que verifican el código HTTP y el mensaje de cada respuesta:
+
+| # | Prueba | Esperado |
+|---|---|---|
+| 01 | Registro correcto | 201 |
+| 02 | Registro con usuario repetido | 409 |
+| 03 | Registro con campos vacíos | 400 |
+| 04 | Registro con caracteres especiales | 400 |
+| 05 | Registro con longitudes inválidas | 400 |
+| 06 | Registro con contraseña sin números | 400 |
+| 07 | Login correcto | 200 |
+| 08 | Login con usuario en mayúsculas | 200 |
+| 09 | Login con contraseña incorrecta | 401 |
+| 10 | Login con usuario inexistente | 401 |
+| 11 | Login con campos vacíos | 400 |
+| 12 | Login con JSON mal formado | 400 |
+
+La primera petición genera un usuario distinto en cada ejecución, así la colección se puede ejecutar varias veces.
+Por línea de comandos: `newman run postman/LaCuevaDelTintalAuthAPI.postman_collection.json` (12 peticiones, 28 validaciones).
 
 ## Pruebas automáticas
 `mvn test` ejecuta 12 pruebas: 5 de la lógica del servicio y 7 del servicio web (códigos HTTP y mensajes).

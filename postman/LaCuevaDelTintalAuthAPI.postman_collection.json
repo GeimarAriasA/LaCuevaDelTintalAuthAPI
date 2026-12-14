@@ -1,14 +1,53 @@
 {
   "info": {
-    "name": "La Cueva del Tintal - Servicio de autenticacion (AA5-EV01)",
+    "name": "La Cueva del Tintal - API de autenticacion (AA5-EV02)",
+    "description": "Pruebas del servicio web de registro e inicio de sesion. Ejecutar en orden con el Collection Runner.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Registro correcto",
+      "name": "01 Registro correcto",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Genera un usuario distinto en cada ejecucion para que la prueba se pueda repetir",
+              "pm.collectionVariables.set('usuario', 'Cajero' + Date.now().toString().slice(-6));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('exito es true y mensaje de registro', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.exito).to.eql(true); pm.expect(json.mensaje).to.eql('Usuario registrado correctamente');",
+              "});",
+              "pm.test('Devuelve el usuario en minusculas', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.usuario).to.eql(pm.collectionVariables.get('usuario').toLowerCase());",
+              "});",
+              "pm.test('No devuelve la contrasena', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.not.have.property('contrasena');",
+              "});",
+              "pm.test('Responde en menos de 2 segundos', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 201 Created y 'Usuario registrado correctamente'.",
+        "description": "Registra un usuario nuevo. Espera 201 Created.",
         "header": [
           {
             "key": "Content-Type",
@@ -17,28 +56,46 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"Clave2026\"\n}"
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Clave2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/registro",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/registro",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
             "registro"
           ]
         }
       }
     },
     {
-      "name": "2. Registro repetido",
+      "name": "02 Registro con usuario repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 409 Conflict', function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test('Mensaje de usuario ya registrado', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.exito).to.eql(false); pm.expect(json.mensaje).to.include('ya esta registrado');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 409 Conflict: el usuario ya esta registrado.",
+        "description": "Intenta registrar el mismo usuario. Espera 409 Conflict.",
         "header": [
           {
             "key": "Content-Type",
@@ -47,28 +104,46 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"Clave2026\"\n}"
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Clave2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/registro",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/registro",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
             "registro"
           ]
         }
       }
     },
     {
-      "name": "3. Registro con datos invalidos",
+      "name": "03 Registro con campos vacios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Errores en usuario y contrasena', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errores).to.have.property('usuario'); pm.expect(json.errores).to.have.property('contrasena');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 400 Bad Request con errores por campo.",
+        "description": "Envia campos vacios. Espera 400 Bad Request.",
         "header": [
           {
             "key": "Content-Type",
@@ -77,28 +152,46 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"ab$\",\n  \"contrasena\": \"corta\"\n}"
+          "raw": "{\n  \"usuario\": \"\",\n  \"contrasena\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/registro",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/registro",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
             "registro"
           ]
         }
       }
     },
     {
-      "name": "4. Login correcto",
+      "name": "04 Registro con caracteres especiales",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Error de caracteres en el usuario', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errores.usuario).to.include('solo admite letras');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 200 OK y 'Autenticacion satisfactoria'.",
+        "description": "Usuario con caracteres no permitidos. Espera 400.",
         "header": [
           {
             "key": "Content-Type",
@@ -107,28 +200,203 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"Clave2026\"\n}"
+          "raw": "{\n  \"usuario\": \"caj<ero>$\",\n  \"contrasena\": \"Clave2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/login",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/registro",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
+            "registro"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 Registro con longitudes invalidas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Errores de longitud', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errores.usuario).to.include('entre 4 y 30'); pm.expect(json.errores.contrasena).to.include('entre 8 y 64');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Usuario de 3 caracteres y contrasena de 3. Espera 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"abc\",\n  \"contrasena\": \"Ab1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/registro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registro"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 Registro con contrasena sin numeros",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Error de contrasena debil', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errores.contrasena).to.include('al menos una letra y un numero');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Contrasena sin numeros. Espera 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"mesero.uno\",\n  \"contrasena\": \"SoloLetras\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/registro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registro"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 Login correcto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Autenticacion satisfactoria', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.exito).to.eql(true); pm.expect(json.mensaje).to.eql('Autenticacion satisfactoria');",
+              "});",
+              "pm.test('Responde en menos de 2 segundos', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Credenciales correctas. Espera 200 y 'Autenticacion satisfactoria'.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Clave2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
             "login"
           ]
         }
       }
     },
     {
-      "name": "5. Login con contrasena incorrecta",
+      "name": "08 Login sin distinguir mayusculas en el usuario",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Envia el usuario en MAYUSCULAS",
+              "pm.variables.set('usuario', pm.collectionVariables.get('usuario').toUpperCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Autenticacion satisfactoria', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.mensaje).to.eql('Autenticacion satisfactoria');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 401 Unauthorized y 'Error en la autenticacion'.",
+        "description": "El usuario se envia en mayusculas. Espera 200.",
         "header": [
           {
             "key": "Content-Type",
@@ -137,28 +405,46 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"OtraClave1\"\n}"
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Clave2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/login",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
             "login"
           ]
         }
       }
     },
     {
-      "name": "6. Login con usuario inexistente",
+      "name": "09 Login con contrasena incorrecta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Error en la autenticacion', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.exito).to.eql(false); pm.expect(json.mensaje).to.include('Error en la autenticacion');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 401 Unauthorized y 'Error en la autenticacion'.",
+        "description": "Contrasena equivocada. Espera 401 Unauthorized.",
         "header": [
           {
             "key": "Content-Type",
@@ -167,28 +453,46 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"noexiste\",\n  \"contrasena\": \"Clave2026\"\n}"
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Incorrecta9\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/login",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
             "login"
           ]
         }
       }
     },
     {
-      "name": "7. Login sin datos",
+      "name": "10 Login con usuario inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Mismo mensaje de error (no revela si el usuario existe)', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.mensaje).to.eql('Error en la autenticacion: usuario o contrasena incorrectos');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "description": "Espera 400 Bad Request: campos obligatorios.",
+        "description": "Usuario que no esta registrado. Espera 401 con el mismo mensaje.",
         "header": [
           {
             "key": "Content-Type",
@@ -197,22 +501,129 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"usuario\": \"\",\n  \"contrasena\": \"\"\n}"
+          "raw": "{\n  \"usuario\": \"no.existe\",\n  \"contrasena\": \"Clave2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
-          "raw": "http://localhost:8081/api/auth/login",
-          "protocol": "http",
+          "raw": "{{baseUrl}}/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "8081",
           "path": [
-            "api",
-            "auth",
             "login"
           ]
         }
       }
+    },
+    {
+      "name": "11 Login con campos vacios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Campos obligatorios', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errores.usuario).to.eql('El usuario es obligatorio'); pm.expect(json.errores.contrasena).to.eql('La contrasena es obligatoria');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Envia campos vacios. Espera 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"\",\n  \"contrasena\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Login con JSON mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Mensaje de JSON invalido', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.mensaje).to.eql('El cuerpo de la peticion debe ser un JSON valido');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Cuerpo que no es JSON valido. Espera 400.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ usuario: admin",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api/auth"
+    },
+    {
+      "key": "usuario",
+      "value": "cajero.prueba"
     }
   ]
 }
