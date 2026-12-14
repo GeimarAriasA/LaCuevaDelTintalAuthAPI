@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "La Cueva del Tintal - Servicio de autenticacion (AA5-EV01)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Registro correcto",
+      "request": {
+        "method": "POST",
+        "description": "Espera 201 Created y 'Usuario registrado correctamente'.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"Clave2026\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/registro",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Registro repetido",
+      "request": {
+        "method": "POST",
+        "description": "Espera 409 Conflict: el usuario ya esta registrado.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"Clave2026\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/registro",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Registro con datos invalidos",
+      "request": {
+        "method": "POST",
+        "description": "Espera 400 Bad Request con errores por campo.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"ab$\",\n  \"contrasena\": \"corta\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/registro",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Login correcto",
+      "request": {
+        "method": "POST",
+        "description": "Espera 200 OK y 'Autenticacion satisfactoria'.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"Clave2026\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Login con contrasena incorrecta",
+      "request": {
+        "method": "POST",
+        "description": "Espera 401 Unauthorized y 'Error en la autenticacion'.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"cajero1\",\n  \"contrasena\": \"OtraClave1\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Login con usuario inexistente",
+      "request": {
+        "method": "POST",
+        "description": "Espera 401 Unauthorized y 'Error en la autenticacion'.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"noexiste\",\n  \"contrasena\": \"Clave2026\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Login sin datos",
+      "request": {
+        "method": "POST",
+        "description": "Espera 400 Bad Request: campos obligatorios.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"\",\n  \"contrasena\": \"\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      }
+    }
+  ]
+}
